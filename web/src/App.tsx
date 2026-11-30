@@ -1477,13 +1477,38 @@ export const App: React.FC = () => {
         </aside>
       </main>
 
-      {activeChapter && !activeBattle && (
+      {activeChapter && !activeBattle && (() => {
+        const actArt: Record<number, string> = {
+          1: '/art/act1_gravity_well.jpg',
+          2: '/art/act2_dark_forest.jpg',
+          3: '/art/act3_hub_mind.jpg',
+          4: '/art/act4_excession_gsv.jpg',
+        };
+        const plateSrc = actArt[activeChapter.act] ?? '/art/act1_gravity_well.jpg';
+        return (
         <div className="tactical-overlay">
-          <div className="story-modal">
-            <div className="story-act-tag">
-              CHRONICLE OF THE MERIDIAN · ACT {activeChapter.act}
+          <div className="story-modal" style={{ overflow: 'hidden', padding: 0 }}>
+            <div style={{ position: 'relative', height: 210, overflow: 'hidden', borderBottom: '1px solid rgba(212, 180, 131, 0.35)' }}>
+              <img
+                src={plateSrc}
+                alt={activeChapter.title}
+                style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }}
+              />
+              <div
+                style={{
+                  position: 'absolute',
+                  inset: 0,
+                  background: 'linear-gradient(180deg, rgba(6,9,17,0.12) 0%, rgba(10,13,23,0.92) 100%)',
+                }}
+              />
+              <div style={{ position: 'absolute', bottom: 12, left: 22, right: 22 }}>
+                <div className="story-act-tag">
+                  CHRONICLE OF THE MERIDIAN · ACT {activeChapter.act}
+                </div>
+                <h2 className="story-title" style={{ margin: '2px 0 0' }}>{activeChapter.title}</h2>
+              </div>
             </div>
-            <h2 className="story-title">{activeChapter.title}</h2>
+            <div style={{ padding: '16px 22px 22px' }}>
             <blockquote className="story-epigraph">{activeChapter.epigraph}</blockquote>
             <div className="anomaly-header">
               <img
@@ -1534,9 +1559,11 @@ export const App: React.FC = () => {
                 Read Later
               </button>
             </div>
+            </div>
           </div>
         </div>
-      )}
+        );
+      })()}
 
       {activeAnomaly && (
         <div className="tactical-overlay">

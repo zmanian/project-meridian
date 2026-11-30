@@ -127,24 +127,24 @@ export const SystemView: React.FC<Props> = ({
       const baseRadius = 82;
       const ringStep = numRings === 4 ? 50 : 64;
 
-      // 1. Concentric orbital rings with drift indicators
+      // 1. Gilded astrolabe orbital rings with drift indicators
       for (let rIdx = 0; rIdx < numRings; rIdx++) {
         const rad = baseRadius + rIdx * ringStep;
         const drift = sys.layout.ring_drifts[rIdx] ?? 0;
 
-        ctx.strokeStyle = drift >= 2 ? 'rgba(56, 189, 248, 0.28)' : 'rgba(148, 163, 184, 0.18)';
-        ctx.lineWidth = 1.25;
-        ctx.setLineDash(drift === 0 ? [4, 6] : []);
+        ctx.strokeStyle = drift >= 2 ? 'rgba(212, 180, 131, 0.34)' : 'rgba(212, 180, 131, 0.18)';
+        ctx.lineWidth = 1.15;
+        ctx.setLineDash(drift === 0 ? [3, 6] : []);
         ctx.beginPath();
         ctx.arc(0, 0, rad, 0, Math.PI * 2);
         ctx.stroke();
         ctx.setLineDash([]);
 
         // Ring label on top
-        ctx.fillStyle = 'rgba(148, 163, 184, 0.55)';
-        ctx.font = '600 9px ui-monospace, monospace';
+        ctx.fillStyle = 'rgba(212, 180, 131, 0.65)';
+        ctx.font = '600 9px Cinzel, Georgia, serif';
         ctx.textAlign = 'center';
-        ctx.fillText(`RING ${rIdx + 1} (DRIFT +${drift})`, 0, -rad - 5);
+        ctx.fillText(`ORBIT ${rIdx + 1} · DRIFT +${drift}`, 0, -rad - 5);
       }
 
       // 2. Central Star + animated corona / pulsar jets

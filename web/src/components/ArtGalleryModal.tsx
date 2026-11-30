@@ -71,6 +71,65 @@ const PORTRAITS: PortraitArt[] = [
   },
 ];
 
+const WORLD_VISTAS: PortraitArt[] = [
+  {
+    id: 'terrestrial_vista',
+    title: 'Terrestrial Frontier Horizon',
+    subtitle: 'Planetary Surface Vista · Daniel Dociu × John Harris',
+    faction: 'Environment Painting',
+    color: '#67c6e3',
+    src: '/art/terrestrial_vista.jpg',
+    lore: 'Misty coastal ridges and brutalist-classical capital spires beneath a shadowed gas giant crescent — the living canvas of habitable worlds.',
+  },
+  {
+    id: 'orbital_vista',
+    title: 'Culture Orbital Interior',
+    subtitle: 'Megastructure Habitat · Mark Salwowski × John Harris',
+    faction: 'Post-Ascension Habitat',
+    color: '#b78bfa',
+    src: '/art/orbital_vista.jpg',
+    lore: 'A graceful ring-world arch rising from terraced gardens into starry obsidian skies — half the empire sprawl, post-scarcity sublime.',
+  },
+  {
+    id: 'act1_gravity_well',
+    title: 'Act I — The Gravity Well',
+    subtitle: 'Chronicle Book Plate · The Expanse × Revelation Space',
+    faction: 'Playable Novel',
+    color: '#e2a44c',
+    src: '/art/act1_gravity_well.jpg',
+    lore: 'A solitary angular human survey craft igniting its amber fusion plume beside a colossal shadowed planet and weathered relay station.',
+  },
+  {
+    id: 'act2_dark_forest',
+    title: 'Act II — The Dark Forest',
+    subtitle: 'Chronicle Book Plate · Stephan Martinière Lineage',
+    faction: 'Playable Novel',
+    color: '#e06377',
+    src: '/art/act2_dark_forest.jpg',
+    lore: 'A mirror-bright geometric teardrop probe gliding silently into a crimson dust cloud toward a waiting formation of conventional warships.',
+  },
+  {
+    id: 'act3_hub_mind',
+    title: 'Act III — Minds & the TechnoCore',
+    subtitle: 'Chronicle Book Plate · Sam Weber × Gary Ruddell',
+    faction: 'Playable Novel',
+    color: '#d4b483',
+    src: '/art/act3_hub_mind.jpg',
+    lore: 'A serene obsidian-and-pearlescent Hub Mind monolith suspended above a brutalist-gothic cliffside citadel in chiaroscuro violet and gold light.',
+  },
+  {
+    id: 'act4_excession_gsv',
+    title: 'Act IV — The Excession & Subliming',
+    subtitle: 'Chronicle Book Plate · John Harris × The Culture',
+    faction: 'Playable Novel',
+    color: '#facc15',
+    src: '/art/act4_excession_gsv.jpg',
+    lore: 'A continent-sized pearlescent Culture GSV haloed in iridescent Gridfire approaching a star-sized matte-black Excession sphere.',
+  },
+];
+
+const ALL_PAINTINGS: PortraitArt[] = [...WORLD_VISTAS, ...PORTRAITS];
+
 const STAR_ART = [
   {
     name: 'Red Dwarf',
@@ -112,7 +171,7 @@ const UNIT_ART = [
 ];
 
 export const ArtGalleryModal: React.FC<Props> = ({ onClose }) => {
-  const [filter, setFilter] = useState<'all' | 'portraits' | 'stars' | 'units'>('all');
+  const [filter, setFilter] = useState<'all' | 'vistas' | 'portraits' | 'stars' | 'units'>('all');
   const [lightboxIdx, setLightboxIdx] = useState<number | null>(null);
 
   useEffect(() => {
@@ -121,16 +180,16 @@ export const ArtGalleryModal: React.FC<Props> = ({ onClose }) => {
         if (lightboxIdx !== null) setLightboxIdx(null);
         else onClose();
       } else if (lightboxIdx !== null && e.key === 'ArrowRight') {
-        setLightboxIdx((lightboxIdx + 1) % PORTRAITS.length);
+        setLightboxIdx((lightboxIdx + 1) % ALL_PAINTINGS.length);
       } else if (lightboxIdx !== null && e.key === 'ArrowLeft') {
-        setLightboxIdx((lightboxIdx - 1 + PORTRAITS.length) % PORTRAITS.length);
+        setLightboxIdx((lightboxIdx - 1 + ALL_PAINTINGS.length) % ALL_PAINTINGS.length);
       }
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
   }, [lightboxIdx, onClose]);
 
-  const activePortrait = lightboxIdx !== null ? PORTRAITS[lightboxIdx] : null;
+  const activePortrait = lightboxIdx !== null ? ALL_PAINTINGS[lightboxIdx] : null;
 
   return (
     <div
@@ -177,7 +236,8 @@ export const ArtGalleryModal: React.FC<Props> = ({ onClose }) => {
           <div style={{ display: 'flex', gap: 6, alignItems: 'center' }}>
             {(
               [
-                ['all', 'All Art'],
+                ['all', `All Art (${ALL_PAINTINGS.length})`],
+                ['vistas', `Painted Vistas (${WORLD_VISTAS.length})`],
                 ['portraits', `Portraits (${PORTRAITS.length})`],
                 ['stars', 'Star Classes'],
                 ['units', 'Fleet & Army'],
@@ -196,6 +256,67 @@ export const ArtGalleryModal: React.FC<Props> = ({ onClose }) => {
             </button>
           </div>
         </div>
+
+        {/* Painted World Vistas & Chronicle Plates */}
+        {(filter === 'all' || filter === 'vistas') && (
+          <section>
+            <h3 style={{ margin: '0 0 10px', color: '#d4b483' }}>Painted Worlds & Chronicle Book Plates</h3>
+            <div
+              style={{
+                display: 'grid',
+                gridTemplateColumns: 'repeat(auto-fill, minmax(340px, 1fr))',
+                gap: 14,
+              }}
+            >
+              {WORLD_VISTAS.map((art, idx) => (
+                <div
+                  key={art.id}
+                  className="card"
+                  style={{
+                    cursor: 'pointer',
+                    padding: 0,
+                    overflow: 'hidden',
+                    borderColor: `${art.color}55`,
+                  }}
+                  onClick={() => setLightboxIdx(idx)}
+                >
+                  <div style={{ position: 'relative', height: 200, overflow: 'hidden', background: '#050814' }}>
+                    <img
+                      src={art.src}
+                      alt={art.title}
+                      style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }}
+                    />
+                    <span
+                      style={{
+                        position: 'absolute',
+                        top: 8,
+                        right: 8,
+                        background: 'rgba(8, 13, 26, 0.85)',
+                        color: art.color,
+                        border: `1px solid ${art.color}66`,
+                        borderRadius: 6,
+                        padding: '2px 8px',
+                        fontSize: 11,
+                        fontWeight: 700,
+                      }}
+                    >
+                      {art.faction}
+                    </span>
+                  </div>
+                  <div style={{ padding: 12 }}>
+                    <div style={{ fontWeight: 700, fontSize: 15, color: '#f1e9db' }}>{art.title}</div>
+                    <div className="small" style={{ color: art.color, marginBottom: 6 }}>
+                      {art.subtitle}
+                    </div>
+                    <p className="muted small" style={{ margin: 0, lineHeight: 1.45 }}>
+                      {art.lore}
+                    </p>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </section>
+        )}
 
         {/* Character Portraits Grid */}
         {(filter === 'all' || filter === 'portraits') && (
@@ -218,7 +339,7 @@ export const ArtGalleryModal: React.FC<Props> = ({ onClose }) => {
                     overflow: 'hidden',
                     borderColor: `${art.color}55`,
                   }}
-                  onClick={() => setLightboxIdx(idx)}
+                  onClick={() => setLightboxIdx(WORLD_VISTAS.length + idx)}
                 >
                   <div style={{ position: 'relative', height: 240, overflow: 'hidden', background: '#050814' }}>
                     <img
@@ -385,16 +506,16 @@ export const ArtGalleryModal: React.FC<Props> = ({ onClose }) => {
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginTop: 18 }}>
                 <button
                   className="btn-ghost"
-                  onClick={() => setLightboxIdx((lightboxIdx - 1 + PORTRAITS.length) % PORTRAITS.length)}
+                  onClick={() => setLightboxIdx((lightboxIdx - 1 + ALL_PAINTINGS.length) % ALL_PAINTINGS.length)}
                 >
                   ← Prev
                 </button>
                 <span className="muted small">
-                  {lightboxIdx + 1} / {PORTRAITS.length}
+                  {lightboxIdx + 1} / {ALL_PAINTINGS.length}
                 </span>
                 <button
                   className="btn-ghost"
-                  onClick={() => setLightboxIdx((lightboxIdx + 1) % PORTRAITS.length)}
+                  onClick={() => setLightboxIdx((lightboxIdx + 1) % ALL_PAINTINGS.length)}
                 >
                   Next →
                 </button>

@@ -49,12 +49,31 @@ export const PlanetView: React.FC<Props> = ({
 }) => {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const hitsRef = useRef<SurfaceHit[]>([]);
+  const bgImgRef = useRef<{ src: string; img: HTMLImageElement; loaded: boolean }>({
+    src: '',
+    img: new Image(),
+    loaded: false,
+  });
   const [hover, setHover] = useState<{ x: number; y: number; label: string; detail: string } | null>(null);
   const [selectedBuild, setSelectedBuild] = useState<DistrictType>('ResearchSpire');
 
   const owner = planet.owner_id ? galaxy.empires.find((e) => e.id === planet.owner_id) : null;
   const isMine = planet.owner_id === playerEmpireId;
   const canColonize = planet.owner_id === null && system.owner_id === playerEmpireId;
+
+  const vistaSrc = planet.is_orbital ? '/art/orbital_vista.jpg' : '/art/terrestrial_vista.jpg';
+  useEffect(() => {
+    if (bgImgRef.current.src !== vistaSrc) {
+      const img = new Image();
+      bgImgRef.current = { src: vistaSrc, img, loaded: false };
+      img.onload = () => {
+        if (bgImgRef.current.src === vistaSrc) {
+          bgImgRef.current.loaded = true;
+        }
+      };
+      img.src = vistaSrc;
+    }
+  }, [vistaSrc]);
 
   const stateRef = useRef({ planet, system, owner, isMine, selectedBuild });
   stateRef.current = { planet, system, owner, isMine, selectedBuild };
@@ -79,117 +98,65 @@ export const PlanetView: React.FC<Props> = ({
       ctx.save();
       ctx.scale(dpr, dpr);
 
-      // 1. Sky / Upper Atmosphere / Orbital Habitat Ceiling
-      const sky = ctx.createLinearGradient(0, 0, 0, LOGICAL_H);
-      if (pl.is_orbital) {
-        sky.addColorStop(0, '#09071a');
-        sky.addColorStop(0.32, '#1e1b4b');
-        sky.addColorStop(0.55, '#0f172a');
-        sky.addColorStop(1, '#091522');
+      // 1. Full-bleed Painterly World Oil Canvas Backdrop (or fallback sky gradient while loading)
+      const bgAsset = bgImgRef.current;
+      if (bgAsset.loaded && bgAsset.img.naturalWidth > 0) {
+        // Cover-fit painting with subtle slow atmospheric breathing zoom
+        const breath = 1.015 + Math.sin(t * 0.25) * 0.012;
+        const iw = bgAsset.img.naturalWidth;
+        const ih = bgAsset.img.naturalHeight;
+        const scale = Math.max(LOGICAL_W / iw, LOGICAL_H / ih) * breath;
+        const dw = iw * scale;
+        const dh = ih * scale;
+        ctx.drawImage(bgAsset.img, (LOGICAL_W - dw) / 2, (LOGICAL_H - dh) / 2, dw, dh);
+
+        // Warm chiaroscuro painterly vignette + subtle lower mist so interactive astrolabe pads read crisply
+        const vig = ctx.createRadialGradient(
+          LOGICAL_W / 2,
+          LOGICAL_H * 0.42,
+          120,
+          LOGICAL_W / 2,
+          LOGICAL_H / 2,
+          560,
+        );
+        vig.addColorStop(0, 'rgba(8, 12, 24, 0.08)');
+        vig.addColorStop(0.75, 'rgba(6, 10, 20, 0.42)');
+        vig.addColorStop(1, 'rgba(4, 6, 14, 0.78)');
+        ctx.fillStyle = vig;
+        ctx.fillRect(0, 0, LOGICAL_W, LOGICAL_H);
+
+        const lowerShade = ctx.createLinearGradient(0, 290, 0, LOGICAL_H);
+        lowerShade.addColorStop(0, 'rgba(6, 10, 20, 0.0)');
+        lowerShade.addColorStop(0.55, 'rgba(6, 10, 20, 0.52)');
+        lowerShade.addColorStop(1, 'rgba(4, 7, 15, 0.84)');
+        ctx.fillStyle = lowerShade;
+        ctx.fillRect(0, 290, LOGICAL_W, LOGICAL_H - 290);
       } else {
+        const sky = ctx.createLinearGradient(0, 0, 0, LOGICAL_H);
         sky.addColorStop(0, '#040814');
-        sky.addColorStop(0.32, '#0c2340');
-        sky.addColorStop(0.52, '#164e63');
-        sky.addColorStop(1, '#0b1320');
-      }
-      ctx.fillStyle = sky;
-      ctx.fillRect(0, 0, LOGICAL_W, LOGICAL_H);
-
-      // Stars in upper sky
-      for (let i = 0; i < 90; i++) {
-        const sx = ((Math.sin(i * 17.3 + pl.id) * 43758.5453) % 1 + 1) % 1 * LOGICAL_W;
-        const sy = ((Math.sin(i * 41.7 + pl.id) * 43758.5453) % 1 + 1) % 1 * 210;
-        ctx.globalAlpha = 0.3 + 0.5 * Math.abs(Math.sin(t + i));
-        ctx.fillStyle = '#e2e8f0';
-        ctx.beginPath();
-        ctx.arc(sx, sy, i % 7 === 0 ? 1.5 : 0.8, 0, Math.PI * 2);
-        ctx.fill();
-      }
-      ctx.globalAlpha = 1;
-
-      // Culture Orbital sweeping ring arch across the sky!
-      if (pl.is_orbital) {
-        ctx.strokeStyle = 'rgba(192, 132, 252, 0.32)';
-        ctx.lineWidth = 22;
-        ctx.beginPath();
-        ctx.arc(LOGICAL_W / 2, 540, 490, Math.PI * 1.15, Math.PI * 1.85);
-        ctx.stroke();
-        ctx.strokeStyle = 'rgba(56, 189, 248, 0.45)';
-        ctx.lineWidth = 2;
-        ctx.beginPath();
-        ctx.arc(LOGICAL_W / 2, 540, 490, Math.PI * 1.15, Math.PI * 1.85);
-        ctx.stroke();
-      } else {
-        // Parent Star in the planetary sky
-        const sunX = 160;
-        const sunY = 92;
-        const sunGrad = ctx.createRadialGradient(sunX, sunY, 6, sunX, sunY, 58);
-        sunGrad.addColorStop(0, '#fef9c3');
-        sunGrad.addColorStop(0.35, sys.layout.star_class === 'BlueGiant' ? '#38bdf8' : sys.layout.star_class === 'RedDwarf' ? '#f43f5e' : '#facc15');
-        sunGrad.addColorStop(1, 'rgba(0,0,0,0)');
-        ctx.fillStyle = sunGrad;
-        ctx.beginPath();
-        ctx.arc(sunX, sunY, 58, 0, Math.PI * 2);
-        ctx.fill();
+        sky.addColorStop(0.5, '#0f2937');
+        sky.addColorStop(1, '#081224');
+        ctx.fillStyle = sky;
+        ctx.fillRect(0, 0, LOGICAL_W, LOGICAL_H);
       }
 
       // Passing orbital shuttles in upper atmosphere
       for (let s = 0; s < 3; s++) {
         const px = ((t * (28 + s * 11) + s * 310) % (LOGICAL_W + 120)) - 60;
-        const py = 125 + s * 22 + Math.sin(t + s) * 4;
-        ctx.fillStyle = '#7dd3fc';
-        ctx.fillRect(px, py, 8, 2);
-        ctx.fillStyle = 'rgba(125, 211, 252, 0.35)';
-        ctx.fillRect(px - 18, py, 18, 1.5);
+        const py = 115 + s * 24 + Math.sin(t + s) * 4;
+        ctx.fillStyle = '#f3e8c8';
+        ctx.fillRect(px, py, 7, 2);
+        ctx.fillStyle = 'rgba(212, 180, 131, 0.4)';
+        ctx.fillRect(px - 22, py, 22, 1.4);
       }
 
-      // 2. Layered Procedural Mountain Ridges & Horizon
-      const drawRidge = (baseY: number, amp: number, freq: number, color: string, seedOffset: number) => {
-        ctx.fillStyle = color;
-        ctx.beginPath();
-        ctx.moveTo(0, LOGICAL_H);
-        for (let x = 0; x <= LOGICAL_W; x += 24) {
-          const h =
-            Math.sin(x * freq + pl.id * 1.7 + seedOffset) * amp +
-            Math.cos(x * freq * 2.1 + seedOffset) * (amp * 0.45);
-          ctx.lineTo(x, baseY - Math.abs(h));
-        }
-        ctx.lineTo(LOGICAL_W, LOGICAL_H);
-        ctx.closePath();
-        ctx.fill();
-      };
-
-      drawRidge(255, 42, 0.008, pl.is_orbital ? '#1e293b' : '#132a3e', 0.4);
-      drawRidge(285, 28, 0.012, pl.is_orbital ? '#172554' : '#0f2937', 2.1);
-
-      // 3. Surface Terrain Plane with isometric grid lines
-      const groundGrad = ctx.createLinearGradient(0, 275, 0, LOGICAL_H);
-      if (pl.is_orbital) {
-        groundGrad.addColorStop(0, '#0f2942');
-        groundGrad.addColorStop(1, '#081224');
-      } else if (pl.devastation > 45) {
-        groundGrad.addColorStop(0, '#2a1818');
-        groundGrad.addColorStop(1, '#140c0e');
-      } else {
-        groundGrad.addColorStop(0, '#102c32');
-        groundGrad.addColorStop(1, '#091522');
-      }
-      ctx.fillStyle = groundGrad;
-      ctx.fillRect(0, 275, LOGICAL_W, LOGICAL_H - 275);
-
-      // Subtle perspective topographical grid
-      ctx.strokeStyle = 'rgba(56, 189, 248, 0.08)';
+      // Delicate gilded astrolabe perspective grid over the lower foreground
+      ctx.strokeStyle = 'rgba(212, 180, 131, 0.11)';
       ctx.lineWidth = 1;
-      for (let y = 290; y < LOGICAL_H; y += 34) {
+      for (let y = 325; y < LOGICAL_H; y += 44) {
         ctx.beginPath();
         ctx.moveTo(0, y);
         ctx.lineTo(LOGICAL_W, y);
-        ctx.stroke();
-      }
-      for (let i = -6; i <= 6; i++) {
-        ctx.beginPath();
-        ctx.moveTo(LOGICAL_W / 2 + i * 55, 275);
-        ctx.lineTo(LOGICAL_W / 2 + i * 145, LOGICAL_H);
         ctx.stroke();
       }
 

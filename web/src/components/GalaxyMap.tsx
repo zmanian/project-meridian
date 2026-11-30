@@ -53,11 +53,11 @@ export const GalaxyMap: React.FC<Props> = ({
       ctx.save();
       ctx.scale(dpr, dpr);
 
-      // 1. Deep cosmic void + multi-layered procedural nebulae
+      // 1. Deep impasto obsidian-indigo void + multi-layered painterly nebula washes
       const bg = ctx.createRadialGradient(460, 290, 40, 480, 290, 620);
-      bg.addColorStop(0, '#0c1528');
-      bg.addColorStop(0.55, '#070c18');
-      bg.addColorStop(1, '#03050a');
+      bg.addColorStop(0, '#11182c');
+      bg.addColorStop(0.55, '#090d1a');
+      bg.addColorStop(1, '#04060d');
       ctx.fillStyle = bg;
       ctx.fillRect(0, 0, LOGICAL_W, LOGICAL_H);
 
@@ -70,15 +70,18 @@ export const GalaxyMap: React.FC<Props> = ({
         ctx.arc(x, y, rx, 0, Math.PI * 2);
         ctx.fill();
       };
-      drawNebula(210, 220, 240, 'rgba(56, 189, 248, 0.09)');
-      drawNebula(700, 390, 260, 'rgba(244, 63, 94, 0.08)');
-      drawNebula(690, 150, 210, 'rgba(168, 85, 247, 0.09)');
-      drawNebula(470, 290, 180, 'rgba(250, 204, 21, 0.05)');
+      // Slow Core ochre warmth → Middle Beyond cerulean → Outer Beyond bruised violet & gold
+      drawNebula(155, 295, 250, 'rgba(217, 138, 56, 0.13)');
+      drawNebula(240, 180, 210, 'rgba(103, 198, 227, 0.10)');
+      drawNebula(480, 310, 240, 'rgba(56, 130, 178, 0.11)');
+      drawNebula(740, 390, 270, 'rgba(180, 64, 96, 0.11)');
+      drawNebula(765, 165, 250, 'rgba(155, 96, 214, 0.14)');
+      drawNebula(520, 140, 190, 'rgba(212, 180, 131, 0.08)');
 
-      // Subtle Zones of Thought galactic bands (Vernor Vinge)
+      // Gilded Zones of Thought astrolabe dividers (Vernor Vinge)
       ctx.save();
-      ctx.strokeStyle = 'rgba(148, 163, 184, 0.1)';
-      ctx.setLineDash([4, 8]);
+      ctx.strokeStyle = 'rgba(212, 180, 131, 0.18)';
+      ctx.setLineDash([3, 7]);
       ctx.beginPath();
       ctx.moveTo(310, 20);
       ctx.lineTo(310, LOGICAL_H - 20);
@@ -86,16 +89,16 @@ export const GalaxyMap: React.FC<Props> = ({
       ctx.lineTo(630, LOGICAL_H - 20);
       ctx.stroke();
       ctx.setLineDash([]);
-      ctx.fillStyle = 'rgba(148, 163, 184, 0.32)';
-      ctx.font = '600 9.5px ui-monospace, monospace';
+      ctx.fillStyle = 'rgba(212, 180, 131, 0.62)';
+      ctx.font = '600 10px Cinzel, Georgia, serif';
       ctx.textAlign = 'center';
-      ctx.fillText('SLOW CORE (+15% MINERALS)', 160, 22);
-      ctx.fillText('MIDDLE BEYOND', 470, 22);
-      ctx.fillText('OUTER BEYOND (+20% RESEARCH)', 795, 22);
+      ctx.fillText('SLOW CORE · +15% MINERALS', 160, 24);
+      ctx.fillText('MIDDLE BEYOND', 470, 24);
+      ctx.fillText('OUTER BEYOND · +20% RESEARCH', 795, 24);
       ctx.restore();
 
-      // Subtle tactical galactic coordinate rings
-      ctx.strokeStyle = 'rgba(148, 163, 184, 0.05)';
+      // Delicate gilded astrolabe coordinate rings
+      ctx.strokeStyle = 'rgba(212, 180, 131, 0.08)';
       ctx.lineWidth = 1;
       for (const r of [140, 270, 400]) {
         ctx.beginPath();
