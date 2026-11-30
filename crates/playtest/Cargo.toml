@@ -1,0 +1,8 @@
+[package]
+name = "playtest"
+version = "0.1.0"
+edition = "2021"
+
+[dependencies]
+sim-core = { path = "../sim-core" }
+tactical = { path = "../tactical" }

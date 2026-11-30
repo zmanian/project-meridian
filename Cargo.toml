@@ -1,0 +1,22 @@
+[workspace]
+resolver = "2"
+members = [
+    "crates/tactical",
+    "crates/sim-core",
+    "crates/sync-crdt",
+    "crates/server",
+    "crates/playtest",
+]
+
+[workspace.dependencies]
+serde = { version = "1.0", features = ["derive"] }
+serde_json = "1.0"
+thiserror = "2.0"
+uuid = { version = "1.11", features = ["v4", "serde"] }
+loro = "1.4"
+tokio = { version = "1.43", features = ["full"] }
+axum = { version = "0.8", features = ["ws"] }
+tower-http = { version = "0.6", features = ["cors", "fs"] }
+rusqlite = { version = "0.33", features = ["bundled"] }
+tracing = "0.1"
+tracing-subscriber = "0.3"
